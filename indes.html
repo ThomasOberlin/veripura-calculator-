@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeriPura Savings Calculator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .veripura-branding {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .logo-placeholder {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1e40af;
+            font-size: 18px;
+        }
+
+        .brand-name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .value-proposition {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 20px 0;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .problem-statement, .solution-statement {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid transparent;
+        }
+
+        .problem-statement {
+            border-color: #e74c3c;
+        }
+
+        .solution-statement {
+            border-color: #27ae60;
+        }
+
+        .problem-statement h2, .solution-statement h2 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .problem-statement p, .solution-statement p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.4;
+        }
+
+        .cta-subtitle {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 20px;
+            color: #f39c12;
+        }
+
+        .controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .controls select {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            font-size: 14px;
+        }
+
+        .controls select option {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+        }
+
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .pain-section {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .pain-section h3 {
+            text-align: center;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            color: white;
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pain-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .pain-card h4 {
+            font-size: 1rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .pain-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+
+        .pain-card p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            line-height: 1.4;
+        }
+
+        .implications {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .implications h4 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .implications ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .implications li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .implications li::before {
+            content: "😰";
+            position: absolute;
+            left: 0;
+        }
+
+        .results-section {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .transformation-intro {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .transformation-intro p {
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .meeting-cta {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .meeting-cta h4 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+        }
+
+        .meeting-cta p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .btn-meeting {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: transform 0.3s;
+            margin: 10px 0;
+        }
+
+        .btn-meeting:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(243, 156, 18, 0.3);
+        }
+
+        .meeting-subtext {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 10px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .result-card {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .result-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .result-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .generate-section {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+        }
+
+        .footer-links {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .footer-links a {
+            color: #3498db;
+            text-decoration: none;
+            margin: 0 20px;
+            font-weight: 600;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        .icon {
+            width: 24px;
+            height: 24px;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                position: static;
+                justify-content: center;
+                margin-top: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .value-proposition {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .problem-statement h2, .solution-statement h2 {
+                font-size: 1.1rem;
+            }
+
+            .cta-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="controls">
+                <!-- Language -->
+                <select id="languageSelect" onchange="window.changeLanguage()">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                    <option value="fr">Français</option>
+                    <option value="nl">Nederlands</option>
+                </select>
+
+                <!-- Country (for currency/rate) -->
+                <select id="countrySelect" onchange="window.calculateSavings()">
+                    <option value="DE">Germany (€)</option>
+                    <option value="FR">France (€)</option>
+                    <option value="NL">Netherlands (€)</option>
+                    <option value="GB">United Kingdom (£)</option>
+                    <option value="CH">Switzerland (CHF)</option>
+                </select>
+            </div>
+            
+            <div class="veripura-branding">
+                <div class="logo-placeholder">VP</div>
+                <div class="brand-name">VeriPura</div>
+            </div>
+            
+            <h1 data-translate="main_title">Breaking the Global Food Paper Jam</h1>
+            <div class="value-proposition">
+                <div class="problem-statement">
+                    <h2 data-translate="problem_title">🚨 The Reality: 25+ documents per container. One small error = delays, rejections, contamination risks.</h2>
+                    <p data-translate="problem_desc">Manual paperwork, countless middlemen, zero transparency. Your food supply chain is drowning in inefficiency.</p>
+                </div>
+                <div class="solution-statement">
+                    <h2 data-translate="solution_title">✅ VeriPura Solution: Digital verification, instant traceability, complete trust.</h2>
+                    <p data-translate="solution_desc">We're not just moving paperwork online. We're creating a tamperproof chain of trust from farm to shelf.</p>
+                </div>
+            </div>
+            <p class="cta-subtitle" data-translate="cta_subtitle">Calculate exactly how much this inefficiency is costing YOUR business:</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Import Volume -->
+            <div class="form-section">
+                <h3>
+                    <span class="icon">📦</span>
+                    <span data-translate="import_volume">Your Import Volume</span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="containersMonth" data-translate="containers_month">Containers per Month</label>
+                        <input type="number" id="containersMonth" min="0" step="0.1" onchange="calculateSavings()">
+                    </div>
+                    <div class="form-group">
+                        <label for="containersYear" data-translate="containers_year">Containers per Year</label>
+                        <input type="number" id="containersYear" min="0" step="0.1" onchange="calculateSavings()">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="valuePerContainer" data-translate="value_per_container">Average Value per Container (€)</label>
+                        <input type="number" id="valuePerContainer" min="0" step="1000" onchange="calculateSavings()" placeholder="50000">
+                        <small style="color: #666; font-size: 0.9rem; margin-top: 5px; display: block;" data-translate="value_help">
+                            Helps calculate risk exposure and percentage savings
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="hourlyRate" data-translate="hourly_rate">Procurement & QA Staff Average Hourly Rate (€)</label>
+                        <input type="number" id="hourlyRate" min="0" step="1" onchange="calculateSavings()" placeholder="30" value="30">
+                        <small style="color: #666; font-size: 0.9rem; margin-top: 5px; display: block;" data-translate="rate_help">
+                            Cost per hour for compliance and documentation staff
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Audit Information -->
+            <div class="form-section">
+                <h3>
+                    <span class="icon">📋</span>
+                    <span data-translate="audit_compliance">Audit & Compliance</span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="auditsPerYear">Audits per Year</label>
+                        <input type="number" id="auditsPerYear" min="0" step="0.1" onchange="calculateSavings()">
+                    </div>
+                    <div class="form-group">
+                        <label for="auditHours">Total Hours per Audit</label>
+                        <input type="number" id="auditHours" min="0" step="0.5" onchange="calculateSavings()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recall Impact -->
+            <div class="form-section">
+                <h3>
+                    <span class="icon">⚠️</span>
+                    <span data-translate="recall_risk">Recall Risk Assessment</span>
+                </h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="recallFrequency">Recalls in Past 5 Years</label>
+                        <input type="number" id="recallFrequency" min="0" step="1" onchange="calculateSavings()">
+                    </div>
+                    <div class="form-group">
+                        <label for="avgRecallValue">Average Value of Product Recalled (€)</label>
+                        <input type="number" id="avgRecallValue" min="0" step="100" onchange="calculateSavings()">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reputationalImpact">Reputational Impact Cost (€)</label>
+                        <input type="number" id="reputationalImpact" min="0" step="1000" onchange="calculateSavings()">
+                    </div>
+                    <div class="form-group">
+                        <label for="lostSales">Lost Future Sales (€)</label>
+                        <input type="number" id="lostSales" min="0" step="1000" onchange="calculateSavings()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Situation Analysis -->
+            <div class="pain-section" id="painSection">
+                <h3 data-translate="current_reality">📋 Your Current Documentation Reality</h3>
+                <div class="pain-grid">
+                    <div class="pain-card">
+                        <h4 data-translate="hours_per_container">Hours Per Container</h4>
+                        <div class="pain-value" id="currentHours">37.5 hours</div>
+                        <p data-translate="manual_desc">Manual document preparation, checking, submission, verification</p>
+                    </div>
+                    <div class="pain-card">
+                        <h4 data-translate="annual_paperwork_hours">Annual Paperwork Hours</h4>
+                        <div class="pain-value" id="annualHours">0 hours</div>
+                        <p data-translate="staff_time_desc">Staff time dedicated just to compliance documentation</p>
+                    </div>
+                    <div class="pain-card">
+                        <h4 data-translate="current_annual_cost">Current Annual Cost</h4>
+                        <div class="pain-value" id="currentCost">€0</div>
+                        <p data-translate="spending_desc">What you're spending on manual processes today</p>
+                    </div>
+                    <div class="pain-card">
+                        <h4 data-translate="risk_exposure">Risk Exposure</h4>
+                        <div class="pain-value" id="riskExposure">€0</div>
+                        <p data-translate="annual_risk_desc">Annual risk from recalls, errors, compliance issues</p>
+                    </div>
+                </div>
+                <div class="implications">
+                    <h4 data-translate="what_this_means">⚠️ What This Really Means:</h4>
+                    <ul id="implicationsList">
+                        <li>Staff spending days per month on repetitive paperwork instead of strategic work</li>
+                        <li>High risk of human errors in critical compliance documents</li>
+                        <li>Delayed shipments due to documentation bottlenecks</li>
+                        <li>Audit stress and scrambling to find documentation</li>
+                        <li>Constant worry about regulatory compliance gaps</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results-section" id="resultsSection">
+                <h3 data-translate="transformation_title">🚀 Your Transformation with VeriPura</h3>
+                <div class="transformation-intro">
+                    <p data-translate="transformation_intro"><strong>From 37.5 hours to 11.25 hours per container.</strong> From manual chaos to automated precision.</p>
+                </div>
+                <div class="results-grid">
+                    <div class="result-card">
+                        <h4 data-translate="result_doc">Annual Documentation Savings</h4>
+                        <div class="value" id="docSavings">€0</div>
+                        <small>70% reduction in manual work</small>
+                    </div>
+                    <div class="result-card">
+                        <h4 data-translate="result_audit">Annual Audit Savings</h4>
+                        <div class="value" id="auditSavings">€0</div>
+                        <small>90% reduction in audit prep time</small>
+                    </div>
+                    <div class="result-card">
+                        <h4 data-translate="result_risk">Risk Reduction Value</h4>
+                        <div class="value" id="riskSavings">€0</div>
+                        <small>80% reduction in compliance risk</small>
+                    </div>
+                    <div class="result-card">
+                        <h4 data-translate="result_total">Total Annual Savings</h4>
+                        <div class="value" id="totalSavings">€0</div>
+                        <small>Your complete transformation value</small>
+                    </div>
+                    <div class="result-card">
+                        <h4 data-translate="result_roi">ROI on VeriPura</h4>
+                        <div class="value" id="roi">0%</div>
+                        <small>Return on investment</small>
+                    </div>
+                    <div class="result-card">
+                        <h4 data-translate="result_payback">Payback Period</h4>
+                        <div class="value" id="payback">0 months</div>
+                        <small>Time to break even</small>
+                    </div>
+                </div>
+                <div class="meeting-cta">
+                    <h4 data-translate="cta_title">🎯 Want to see exactly how this works for YOUR specific situation?</h4>
+                    <p data-translate="cta_text">Every business is unique. Let's discuss your specific challenges, compliance requirements, and how VeriPura can be customized for your operation.</p>
+                    <a href="https://calendar.app.google/H8kuH7mwWpFpphM5A" target="_blank" class="btn btn-meeting" data-translate="cta_btn">
+                        📅 Book a 30-Minute Strategy Call
+                    </a>
+                    <p class="meeting-subtext" data-translate="cta_sub">Free consultation • No commitment • Get personalized insights</p>
+                </div>
+            </div>
+
+            <!-- Generate Report -->
+            <div class="generate-section">
+                <h3 data-translate="get_detailed_report">🎯 Get Your Detailed Savings Report</h3>
+                <p data-translate="fill_details_below">Ready to see your complete analysis? Fill in your details below to receive a comprehensive PDF report.</p>
+                
+                <div class="form-row" style="margin-top: 30px;">
+                    <div class="form-group">
+                        <label for="companyName" data-translate="company_name">Company Name *</label>
+                        <input type="text" id="companyName" required placeholder="Your Company Ltd.">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactName" data-translate="contact_name">Contact Name *</label>
+                        <input type="text" id="contactName" required placeholder="John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label for="email" data-translate="email_address">Email Address *</label>
+                        <input type="email" id="email" required placeholder="john@company.com">
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <button class="btn" onclick="generatePDF()" data-translate="generate_report">📊 Generate & Email My Savings Report</button>
+                    <p style="margin-top: 15px; font-size: 0.9rem; color: #666;" data-translate="email_info">
+                        Report will be sent to your email address and copied to our team at info@veripura.com
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-links">
+            <a href="https://www.veripura.com" target="_blank" data-translate="footer_site">Visit VeriPura.com</a>
+            <a href="mailto:info@veripura.com" data-translate="footer_contact">Contact Us: info@veripura.com</a>
+        </div>
+    </div>
+
+    <script>
+/* ========= Simple i18n ========= */
+window.translations = {
+  en: {
+    main_title: "Breaking the Global Food Paper Jam",
+    problem_title: "🚨 The Reality: 25+ documents per container. One small error = delays, rejections, contamination risks.",
+    problem_desc: "Manual paperwork, countless middlemen, zero transparency. Your food supply chain is drowning in inefficiency.",
+    solution_title: "✅ VeriPura Solution: Digital verification, instant traceability, complete trust.",
+    solution_desc: "We're not just moving paperwork online. We're creating a tamperproof chain of trust from farm to shelf.",
+    cta_subtitle: "Calculate exactly how much this inefficiency is costing YOUR business:",
+    import_volume: "Your Import Volume",
+    containers_month: "Containers per Month",
+    containers_year: "Containers per Year",
+    value_per_container: "Average Value per Container (€)",
+    value_help: "Helps calculate risk exposure and percentage savings",
+    hourly_rate: "Procurement & QA Staff Average Hourly Rate (€)",
+    rate_help: "Cost per hour for compliance and documentation staff",
+    audit_compliance: "Audit & Compliance",
+    recall_risk: "Recall Risk Assessment",
+    current_reality: "📋 Your Current Documentation Reality",
+    hours_per_container: "Hours Per Container",
+    manual_desc: "Manual document preparation, checking, submission, verification",
+    annual_paperwork_hours: "Annual Paperwork Hours",
+    staff_time_desc: "Staff time dedicated just to compliance documentation",
+    current_annual_cost: "Current Annual Cost",
+    spending_desc: "What you're spending on manual processes today",
+    risk_exposure: "Risk Exposure",
+    annual_risk_desc: "Annual risk from recalls, errors, compliance issues",
+    what_this_means: "⚠️ What This Really Means:",
+    transformation_title: "🚀 Your Transformation with VeriPura",
+    transformation_intro: "From 37.5 hours to 11.25 hours per container. From manual chaos to automated precision.",
+    result_doc: "Annual Documentation Savings",
+    result_audit: "Annual Audit Savings",
+    result_risk: "Risk Reduction Value",
+    result_total: "Total Annual Savings",
+    result_roi: "ROI on VeriPura",
+    result_payback: "Payback Period",
+    cta_title: "🎯 Want to see exactly how this works for YOUR specific situation?",
+    cta_text: "Every business is unique. Let's discuss your specific challenges, compliance requirements, and how VeriPura can be customized for your operation.",
+    cta_btn: "📅 Book a 30-Minute Strategy Call",
+    cta_sub: "Free consultation • No commitment • Get personalized insights",
+    get_detailed_report: "🎯 Get Your Detailed Savings Report",
+    fill_details_below: "Ready to see your complete analysis? Fill in your details below to receive a comprehensive PDF report.",
+    company_name: "Company Name *",
+    contact_name: "Contact Name *",
+    email_address: "Email Address *",
+    generate_report: "📊 Generate & Email My Savings Report",
+    email_info: "Report will be sent to your email address and copied to our team at info@veripura.com",
+    footer_site: "Visit VeriPura.com",
+    footer_contact: "Contact Us: info@veripura.com",
+    unit_hours: "hours",
+    unit_months: "months"
+  },
+  de: {
+    main_title: "Den globalen Papierstau der Lebensmittelkette auflösen",
+    problem_title: "🚨 Die Realität: 25+ Dokumente pro Container. Ein kleiner Fehler = Verzögerungen, Ablehnungen, Kontaminationsrisiken.",
+    problem_desc: "Manuelle Papierarbeit, unzählige Zwischenstellen, keine Transparenz. Ihre Lieferkette ertrinkt in Ineffizienz.",
+    solution_title: "✅ VeriPura-Lösung: Digitale Verifizierung, sofortige Rückverfolgbarkeit, vollständiges Vertrauen.",
+    solution_desc: "Wir verlagern nicht nur Papier ins Digitale – wir schaffen eine manipulationssichere Vertrauenskette vom Hof bis ins Regal.",
+    cta_subtitle: "Berechnen Sie genau, was diese Ineffizienz Ihr Unternehmen kostet:",
+    import_volume: "Ihr Importvolumen",
+    containers_month: "Container pro Monat",
+    containers_year: "Container pro Jahr",
+    value_per_container: "Durchschnittlicher Wert pro Container (€)",
+    value_help: "Hilft, Risikoexposition und prozentuale Einsparungen zu berechnen",
+    hourly_rate: "Durchschn. Stundensatz Einkauf & QS (€)",
+    rate_help: "Kosten pro Stunde für Compliance- und Dokumentationsteams",
+    audit_compliance: "Audit & Compliance",
+    recall_risk: "Rückrufrisiko-Bewertung",
+    current_reality: "📋 Ihre aktuelle Dokumentationsrealität",
+    hours_per_container: "Stunden pro Container",
+    manual_desc: "Manuelle Erstellung, Prüfung, Einreichung und Verifizierung von Dokumenten",
+    annual_paperwork_hours: "Jährliche Papierarbeitsstunden",
+    staff_time_desc: "Mitarbeiterzeit nur für Compliance-Dokumente",
+    current_annual_cost: "Aktuelle Jahreskosten",
+    spending_desc: "Das geben Sie heute für manuelle Prozesse aus",
+    risk_exposure: "Risikobelastung",
+    annual_risk_desc: "Jährliches Risiko durch Rückrufe, Fehler, Compliance-Probleme",
+    what_this_means: "⚠️ Was das wirklich bedeutet:",
+    transformation_title: "🚀 Ihre Transformation mit VeriPura",
+    transformation_intro: "Von 37,5 auf 11,25 Stunden pro Container. Von Chaos zu Automatisierung.",
+    result_doc: "Jährliche Dokumentations-Ersparnis",
+    result_audit: "Jährliche Audit-Ersparnis",
+    result_risk: "Wert der Risikoreduktion",
+    result_total: "Gesamte jährliche Ersparnis",
+    result_roi: "ROI mit VeriPura",
+    result_payback: "Amortisationszeit",
+    cta_title: "🎯 Möchten Sie sehen, wie das konkret für SIE funktioniert?",
+    cta_text: "Jedes Unternehmen ist einzigartig. Lassen Sie uns Ihre Anforderungen und eine maßgeschneiderte Lösung besprechen.",
+    cta_btn: "📅 30-minütiges Strategiegespräch buchen",
+    cta_sub: "Kostenfrei • Unverbindlich • Individuelle Einblicke",
+    get_detailed_report: "🎯 Ihren detaillierten Einsparungsbericht erhalten",
+    fill_details_below: "Daten ausfüllen und einen umfassenden PDF-Bericht erhalten.",
+    company_name: "Firmenname *",
+    contact_name: "Ansprechpartner *",
+    email_address: "E-Mail-Adresse *",
+    generate_report: "📊 Bericht erzeugen & mailen",
+    email_info: "Bericht an Ihre E-Mail und in Kopie an info@veripura.com",
+    footer_site: "Besuchen Sie VeriPura.com",
+    footer_contact: "Kontakt: info@veripura.com",
+    unit_hours: "Stunden",
+    unit_months: "Monate"
+  },
+  fr: {
+    main_title: "Mettre fin à l'embouteillage papier mondial de l'alimentaire",
+    problem_title: "🚨 La réalité : plus de 25 documents par conteneur. Une petite erreur = retards, refus, risques de contamination.",
+    problem_desc: "Paperasse manuelle, multiples intermédiaires, zéro transparence. Votre chaîne d'approvisionnement étouffe sous l'inefficacité.",
+    solution_title: "✅ Solution VeriPura : vérification numérique, traçabilité instantanée, confiance totale.",
+    solution_desc: "Nous ne faisons pas que numériser : nous créons une chaîne de confiance infalsifiable du champ au rayon.",
+    cta_subtitle: "Calculez exactement combien cette inefficacité coûte à VOTRE entreprise :",
+    import_volume: "Votre volume d'importation",
+    containers_month: "Conteneurs par mois",
+    containers_year: "Conteneurs par an",
+    value_per_container: "Valeur moyenne par conteneur (€)",
+    value_help: "Aide à estimer l'exposition au risque et les économies (%)",
+    hourly_rate: "Taux horaire Achats & QA (€)",
+    rate_help: "Coût horaire de l'équipe conformité/documentation",
+    audit_compliance: "Audit & Conformité",
+    recall_risk: "Évaluation du risque de rappel",
+    current_reality: "📋 Votre réalité documentaire actuelle",
+    hours_per_container: "Heures par conteneur",
+    manual_desc: "Préparation, vérification, soumission et validation manuelles",
+    annual_paperwork_hours: "Heures annuelles de paperasse",
+    staff_time_desc: "Temps dédié aux documents de conformité",
+    current_annual_cost: "Coût annuel actuel",
+    spending_desc: "Ce que vous dépensez aujourd'hui en processus manuels",
+    risk_exposure: "Exposition au risque",
+    annual_risk_desc: "Risque annuel : rappels, erreurs, conformité",
+    what_this_means: "⚠️ Ce que cela signifie vraiment :",
+    transformation_title: "🚀 Votre transformation avec VeriPura",
+    transformation_intro: "De 37,5 à 11,25 heures par conteneur. Du chaos manuel à la précision automatisée.",
+    result_doc: "Économies annuelles de documentation",
+    result_audit: "Économies annuelles d'audit",
+    result_risk: "Valeur de la réduction du risque",
+    result_total: "Économies annuelles totales",
+    result_roi: "ROI avec VeriPura",
+    result_payback: "Délai de retour sur investissement",
+    cta_title: "🎯 Voyons comment cela s'applique à VOTRE cas.",
+    cta_text: "Chaque entreprise est unique. Discutons de vos exigences et d'un ajustement sur mesure.",
+    cta_btn: "📅 Réserver un appel de 30 minutes",
+    cta_sub: "Consultation gratuite • Sans engagement • Conseils personnalisés",
+    get_detailed_report: "🎯 Obtenez votre rapport d'économies détaillé",
+    fill_details_below: "Remplissez vos informations pour recevoir un PDF complet.",
+    company_name: "Nom de l'entreprise *",
+    contact_name: "Nom du contact *",
+    email_address: "Adresse e-mail *",
+    generate_report: "📊 Générer & envoyer mon rapport",
+    email_info: "Le rapport sera envoyé à votre e-mail et en copie à info@veripura.com",
+    footer_site: "Visitez VeriPura.com",
+    footer_contact: "Contact : info@veripura.com",
+    unit_hours: "heures",
+    unit_months: "mois"
+  },
+  nl: {
+    main_title: "Het wereldwijde papierfile in food doorbreken",
+    problem_title: "🚨 De realiteit: 25+ documenten per container. Eén kleine fout = vertragingen, afwijzingen, besmettingsrisico's.",
+    problem_desc: "Handmatig papierwerk, talloze schakels, nul transparantie. Uw keten verzuipt in inefficiëntie.",
+    solution_title: "✅ VeriPura-oplossing: digitale verificatie, directe traceerbaarheid, volledig vertrouwen.",
+    solution_desc: "We zetten niet slechts papier online; we creëren een onvervalsbare vertrouwensketen van boer tot schap.",
+    cta_subtitle: "Bereken exact wat deze inefficiëntie ú kost:",
+    import_volume: "Uw importvolume",
+    containers_month: "Containers per maand",
+    containers_year: "Containers per jaar",
+    value_per_container: "Gemiddelde waarde per container (€)",
+    value_help: "Helpt risico en %-besparing te ramen",
+    hourly_rate: "Uurtarief Inkoop & QA (€)",
+    rate_help: "Uurkosten voor compliance/documentatie",
+    audit_compliance: "Audit & Compliance",
+    recall_risk: "Risico-inschatting productterugroepingen",
+    current_reality: "📋 Uw huidige documentatierealiteit",
+    hours_per_container: "Uren per container",
+    manual_desc: "Handmatige voorbereiding, controle, indiening en verificatie",
+    annual_paperwork_hours: "Jaarlijkse papierwerkuren",
+    staff_time_desc: "Tijd uitsluitend voor compliance-documenten",
+    current_annual_cost: "Huidige jaarlijkse kosten",
+    spending_desc: "Wat u nu uitgeeft aan manuele processen",
+    risk_exposure: "Risicoblootstelling",
+    annual_risk_desc: "Jaarlijks risico: recalls, fouten, compliance",
+    what_this_means: "⚠️ Wat dit écht betekent:",
+    transformation_title: "🚀 Uw transformatie met VeriPura",
+    transformation_intro: "Van 37,5 naar 11,25 uur per container. Van chaos naar automatisering.",
+    result_doc: "Jaarlijkse documentatiebesparing",
+    result_audit: "Jaarlijkse auditbesparing",
+    result_risk: "Waarde van risicoreductie",
+    result_total: "Totale jaarlijkse besparing",
+    result_roi: "ROI met VeriPura",
+    result_payback: "Terugverdientijd",
+    cta_title: "🎯 Precies zien hoe dit voor Ú werkt?",
+    cta_text: "Elk bedrijf is anders. Laten we uw eisen en een passende oplossing bespreken.",
+    cta_btn: "📅 30-minuten call boeken",
+    cta_sub: "Gratis • Vrijblijvend • Persoonlijk advies",
+    get_detailed_report: "🎯 Ontvang uw gedetailleerde besparingsrapport",
+    fill_details_below: "Vul uw gegevens in om een compleet PDF-rapport te ontvangen.",
+    company_name: "Bedrijfsnaam *",
+    contact_name: "Contactpersoon *",
+    email_address: "E-mailadres *",
+    generate_report: "📊 Rapport genereren & e-mailen",
+    email_info: "Rapport wordt naar uw e-mail en in cc naar info@veripura.com gestuurd",
+    footer_site: "Bezoek VeriPura.com",
+    footer_contact: "Contact: info@veripura.com",
+    unit_hours: "uur",
+    unit_months: "maanden"
+  }
+};
+
+window.currentLang = 'en';
+window.t = (key) => (window.translations[window.currentLang]?.[key]) ?? window.translations.en[key] ?? key;
+
+window.applyTranslations = function(){
+  document.querySelectorAll('[data-translate]').forEach(el => {
+    const k = el.getAttribute('data-translate');
+    if (k) el.textContent = window.t(k);
+  });
+};
+
+window.changeLanguage = function(){
+  const sel = document.getElementById('languageSelect');
+  window.currentLang = (sel && sel.value) ? sel.value : 'en';
+  window.applyTranslations?.();
+  window.calculateSavings?.();
+};
+
+document.addEventListener('DOMContentLoaded', function(){
+  // Bind change even if inline attribute gets removed
+  const sel = document.getElementById('languageSelect');
+  if (sel && !sel._vpBound) { sel.addEventListener('change', window.changeLanguage); sel._vpBound = true; }
+  window.changeLanguage();  // initial paint
+});
+    </script>
+
+    <script>
+function calculateSavings() {
+  const countryRates = {
+    'DE': { rate: 30, currency: '€',   name: 'Germany' },
+    'FR': { rate: 32, currency: '€',   name: 'France' },
+    'NL': { rate: 28, currency: '€',   name: 'Netherlands' },
+    'GB': { rate: 35, currency: '£',   name: 'United Kingdom' },
+    'CH': { rate: 40, currency: 'CHF', name: 'Switzerland' }
+  };
+
+  const countryEl = document.getElementById('countrySelect');
+  const country = (countryEl && countryRates[countryEl.value]) ? countryEl.value : 'DE';
+
+  const inputHourlyRate = parseFloat(document.getElementById('hourlyRate')?.value);
+  const hourlyRate = !isNaN(inputHourlyRate) ? inputHourlyRate : (countryRates[country]?.rate || 30);
+  const currency = countryRates[country]?.currency || '€';
+
+  // expose for PDF
+  window.vpCurrency = currency;
+  window.vpCountry  = country;
+
+  const num = id => parseFloat(document.getElementById(id)?.value) || 0;
+
+  const containersMonth = num('containersMonth');
+  let   containersYear  = num('containersYear');
+  const valuePerContainer = num('valuePerContainer');
+  const auditsPerYear   = num('auditsPerYear');
+  const auditHours      = num('auditHours');
+  const recallFrequency = num('recallFrequency');
+  const avgRecallValue  = num('avgRecallValue');
+  const reputationalImpact = num('reputationalImpact');
+  const lostSales       = num('lostSales');
+
+  if (containersMonth > 0) {
+    containersYear = containersMonth * 12;
+    const cy = document.getElementById('containersYear');
+    if (cy) cy.value = containersYear;
+  }
+
+  const currentHoursPerContainer = 37.5;
+  const currentCostPerContainer  = currentHoursPerContainer * hourlyRate;
+  const totalCurrentHours        = currentHoursPerContainer * containersYear + (auditsPerYear * auditHours);
+  const totalCurrentCost         = currentCostPerContainer * containersYear + (auditsPerYear * auditHours * hourlyRate);
+
+  const totalRecallCost  = avgRecallValue + reputationalImpact + lostSales;
+  const annualRecallRisk = (recallFrequency / 5) * totalRecallCost;
+
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+
+  set('currentHours', `${currentHoursPerContainer} ${t('unit_hours')}`);
+  set('annualHours', `${Math.round(totalCurrentHours).toLocaleString()} ${t('unit_hours')}`);
+  set('currentCost', `${currency}${Math.round(totalCurrentCost).toLocaleString()}`);
+  set('riskExposure', `${currency}${Math.round(annualRecallRisk).toLocaleString()}`);
+
+  if (typeof updateImplications === 'function') {
+    updateImplications(containersYear, totalCurrentHours, currency, Math.round(totalCurrentCost), valuePerContainer);
+  }
+
+  const oldDocCostPerContainer = 37.5 * hourlyRate;
+  const newDocCostPerContainer = 11.25 * hourlyRate;
+  const docSavingsPerContainer = oldDocCostPerContainer - newDocCostPerContainer;
+  const annualDocSavings       = docSavingsPerContainer * containersYear;
+
+  const oldAuditCost       = auditsPerYear * auditHours * hourlyRate;
+  const newAuditCost       = oldAuditCost * 0.1;
+  const annualAuditSavings = oldAuditCost - newAuditCost;
+
+  const riskReductionSavings = annualRecallRisk * 0.8;
+
+  const SAAS_COST_MONTHLY = 2500;
+  const SAAS_COST_ANNUAL  = SAAS_COST_MONTHLY * 12;
+
+  const totalAnnualSavings = annualDocSavings + annualAuditSavings + riskReductionSavings;
+  const netSavings         = totalAnnualSavings - SAAS_COST_ANNUAL;
+  const roi                = SAAS_COST_ANNUAL > 0 ? ((netSavings / SAAS_COST_ANNUAL) * 100) : 0;
+  const paybackMonths      = totalAnnualSavings > 0 ? (SAAS_COST_ANNUAL / (totalAnnualSavings / 12)) : 0;
+
+  set('docSavings',   `${currency}${Math.round(annualDocSavings).toLocaleString()}`);
+  set('auditSavings', `${currency}${Math.round(annualAuditSavings).toLocaleString()}`);
+  set('riskSavings',  `${currency}${Math.round(riskReductionSavings).toLocaleString()}`);
+  set('totalSavings', `${currency}${Math.round(totalAnnualSavings).toLocaleString()}`);
+  set('roi',          `${Math.round(roi)}%`);
+  set('payback',      `${Math.round(paybackMonths)} ${t('unit_months')}`);
+}
+
+        window.updateImplications = function(containers, hours, currency, cost, valuePerContainer) {
+            const implicationsList = document.getElementById('implicationsList');
+            const implications = [];
+
+            if (containers > 0) {
+                const daysPerMonth = Math.round(hours / (containers * 8) * containers / 12);
+                implications.push(`${daysPerMonth} full working days per month spent JUST on paperwork`);
+            }
+
+            if (hours > 2000) {
+                implications.push(`That's more than a full-time employee dedicated solely to compliance documentation`);
+            } else if (hours > 1000) {
+                implications.push(`That's half a full-time employee's year spent on manual paperwork`);
+            }
+
+            if (cost > 50000) {
+                implications.push(`${currency}${Math.round(cost/1000)}K annually - enough to hire additional strategic staff`);
+            }
+
+            // Add value-based implications
+            if (valuePerContainer > 0 && containers > 0) {
+                const totalValue = valuePerContainer * containers;
+                const complianceCostPercentage = (cost / totalValue) * 100;
+                if (complianceCostPercentage > 1) {
+                    implications.push(`Compliance costs represent ${complianceCostPercentage.toFixed(1)}% of your total container value`);
+                }
+            }
+
+            implications.push(`Every document manually prepared = risk of human error and compliance gaps`);
+            implications.push(`Audit season = late nights, weekend work, and high stress for your team`);
+            implications.push(`Manual processes = bottlenecks that delay shipments and frustrate customers`);
+            
+            if (containers > 10) {
+                implications.push(`Scaling up? Your documentation burden grows exponentially with each new container`);
+            }
+
+            // Update the DOM
+            implicationsList.innerHTML = implications.map(imp => `<li>${imp}</li>`).join('');
+        }
+
+        window.generatePDF = function() {
+            // Validate required fields
+            const companyName = document.getElementById('companyName').value;
+            const contactName = document.getElementById('contactName').value;
+            const email = document.getElementById('email').value;
+
+            if (!companyName || !contactName || !email) {
+                alert('Please fill in all required fields (Company Name, Contact Name, Email)');
+                return;
+            }
+
+            // Get current calculations
+            const hourlyRate = parseFloat(document.getElementById('hourlyRate').value) || 30;
+            const selectedLanguage = document.getElementById('languageSelect').value;
+            
+            // Collect all data for PDF
+            const reportData = {
+                companyName,
+                contactName,
+                email,
+                language: selectedLanguage,
+                hourlyRate: hourlyRate,
+                currency: window.vpCurrency || '€',
+                containersMonth: document.getElementById('containersMonth').value || 0,
+                containersYear: document.getElementById('containersYear').value || 0,
+                valuePerContainer: document.getElementById('valuePerContainer').value || 0,
+                auditsPerYear: document.getElementById('auditsPerYear').value || 0,
+                auditHours: document.getElementById('auditHours').value || 0,
+                recallFrequency: document.getElementById('recallFrequency').value || 0,
+                avgRecallValue: document.getElementById('avgRecallValue').value || 0,
+                reputationalImpact: document.getElementById('reputationalImpact').value || 0,
+                lostSales: document.getElementById('lostSales').value || 0,
+                docSavings: document.getElementById('docSavings').textContent,
+                auditSavings: document.getElementById('auditSavings').textContent,
+                riskSavings: document.getElementById('riskSavings').textContent,
+                totalSavings: document.getElementById('totalSavings').textContent,
+                roi: document.getElementById('roi').textContent,
+                payback: document.getElementById('payback').textContent
+            };
+
+            window.createPDF(reportData);
+        }
+
+function createPDF(data) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const currency = window.vpCurrency || '€';
+
+  // Header
+  doc.setFillColor(30, 64, 175);
+  doc.rect(0, 0, 210, 50, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(24); doc.text('VeriPura', 20, 25);
+  doc.setFontSize(12); doc.text('Breaking the Global Food Paper Jam', 20, 35);
+  doc.text(`Generated: ${new Date().toLocaleDateString()}`, 150, 25);
+  doc.text('www.veripura.com', 150, 35);
+
+  // Company block
+  doc.setTextColor(30, 64, 175);
+  doc.setFontSize(16); doc.text('Savings Analysis Report', 20, 70);
+
+  doc.setTextColor(0,0,0);
+  doc.setFontSize(12);
+  doc.text(`Company: ${data.companyName}`, 20, 85);
+  doc.text(`Contact: ${data.contactName}`, 20, 95);
+  doc.text(`Email: ${data.email}`, 20, 105);
+  doc.text(`Hourly Rate: ${currency}${data.hourlyRate}/hour`, 20, 115);
+
+  // Volume & Ops
+  doc.setTextColor(30, 64, 175);
+  doc.setFontSize(16); doc.text('Import Volume & Operations', 20, 135);
+
+  doc.setTextColor(0,0,0); doc.setFontSize(12);
+  doc.text(`Containers per Month: ${data.containersMonth}`, 20, 150);
+  doc.text(`Containers per Year: ${data.containersYear}`, 20, 160);
+  doc.text(`Value per Container: ${currency}${Number(data.valuePerContainer).toLocaleString()}`, 20, 170);
+  doc.text(`Audits per Year: ${data.auditsPerYear}`, 20, 180);
+  doc.text(`Hours per Audit: ${data.auditHours}`, 20, 190);
+
+  // Risk Assessment
+  doc.setTextColor(30, 64, 175);
+  doc.setFontSize(16); doc.text('Risk Assessment', 20, 210);
+
+  doc.setTextColor(0,0,0); doc.setFontSize(12);
+  doc.text(`Recalls (5 years): ${data.recallFrequency}`, 20, 225);
+  doc.text(`Avg Recall Value: ${currency}${Number(data.avgRecallValue).toLocaleString()}`, 20, 235);
+  doc.text(`Reputational Impact: ${currency}${Number(data.reputationalImpact).toLocaleString()}`, 20, 245);
+  doc.text(`Lost Future Sales: ${currency}${Number(data.lostSales).toLocaleString()}`, 20, 255);
+
+  // New page for Savings (prevents overflow)
+  doc.addPage();
+  let y = 20;
+
+  doc.setFillColor(59,130,246);
+  doc.rect(15, y, 180, 8, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(18); doc.text('Annual Savings with VeriPura', 20, y + 5);
+
+  y += 18;
+  doc.setTextColor(0,0,0);
+  doc.setFontSize(14);
+  doc.text(`Documentation Savings: ${data.docSavings}`, 20, y);  y += 10;
+  doc.text(`Audit Savings: ${data.auditSavings}`, 20, y);        y += 10;
+  doc.text(`Risk Reduction Value: ${data.riskSavings}`, 20, y);  y += 12;
+
+  doc.setTextColor(34,197,94);
+  doc.setFontSize(16);
+  doc.text(`Total Annual Savings: ${data.totalSavings}`, 20, y); y += 10;
+  doc.text(`ROI: ${data.roi}`, 20, y);                           y += 10;
+  doc.text(`Payback Period: ${data.payback}`, 20, y);            y += 16;
+
+  // Footer (within page bounds)
+  doc.setFillColor(30, 64, 175);
+  doc.rect(0, 280, 210, 12, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(10);
+  doc.text('VeriPura - Revolutionizing Food Trust Through Digital Verification', 20, 287);
+
+  const fileName = `VeriPura_Savings_Report_${data.companyName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+  doc.save(fileName);
+
+  alert(`PDF report generated successfully!\n\nLocally saved. In production, this would be emailed to:\n- ${data.email}\n- info@veripura.com`);
+  emailReport(data, doc.output('datauristring'));
+}
+
+        window.emailReport = function(data, pdfData) {
+            // Placeholder function for future email integration
+            console.log('Email integration placeholder');
+            console.log('Recipient:', data.email);
+            console.log('CC:', 'info@veripura.com');
+            console.log('PDF data ready for transmission');
+            
+            // This is where you would integrate with your email service
+            // For example:
+            // - Send to an API endpoint
+            // - Integrate with services like SendGrid, Mailgun, etc.
+            // - Use a webhook to trigger email sending
+        }
+    </script>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function () {
+  window.changeLanguage();
+  window.calculateSavings?.();
+});
+    </script>
+</body>
+</html>
